@@ -22,4 +22,6 @@ There are also more specific limitations relating to design decisions we've made
 
 * Circular reference chains are not supported and never will be.
 
+* Database generated primary key values are only populated for objects in an immediate parent/child relationship, and not more distant ancestors. This is something we might consider improving in future.
+
 This list probably isn't exhaustive so if you have questions, please ask on the Google Group - TODO: ADD LINK.
