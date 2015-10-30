@@ -6,7 +6,7 @@ Dapper.SimpleSave simplifies the process of saving complex object hierarchies to
 * [[Report issues or provide feedback/suggestions|https://github.com/Paymentsense/Dapper.SimpleSave/issues]]
 * [[License|https://github.com/Paymentsense/Dapper.SimpleSave/blob/master/LICENSE]]
 
-If instead (or in addition) you need to **load** complex object hierarchies from a relational database, **check out [[Dapper.SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]]**, which obviates the need to write complex and hard to maintain Dapper multi-mapping code.
+**If instead (or in addition) you need to load complex object hierarchies from a relational database, check out [[Dapper.SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]], which obviates the need to write complex and hard to maintain Dapper multi-mapping code.**
 
 ##Example
 
