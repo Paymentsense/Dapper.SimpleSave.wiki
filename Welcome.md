@@ -55,6 +55,7 @@ Dapper.SimpleSave simplifies the process of saving complex object hierarchies to
     using (var connection = new SqlConnection(connectionString))
     {
         // INSERTs rows for UserDao, DepartmentDao, and other child objects
+        // in the relevant tables.
         connection.Create(user);
     }
 ```
