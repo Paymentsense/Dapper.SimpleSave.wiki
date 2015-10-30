@@ -14,14 +14,14 @@ No, this is not supported. Hopefully it'll never be supported. If you find yours
 
 ##Why do I need to provide the old object when I want to save changes to an existing object (i.e., do an UPDATE)? Isn't this inefficient?
 
-One of the assumptions that we built Dapper.SimpleSave on is that roundtrips to the database are relatively expensive compared with computation time within a process boundary. This takes into account fallacies 2 (latency is zero) and 7 (transport cost is zero) of the Fallacies of distributed computing. // TODO: LINKY
+One of the assumptions that we built Dapper.SimpleSave on is that roundtrips to the database are relatively expensive compared with computation time within a process boundary. This takes into account fallacies 2 (latency is zero) and 7 (transport cost is zero) of the [[Fallacies of distributed computing|https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing]].
 
-We therefore want to minimise the number of such roundtrips. Or, in other words, if we view our service layer and the database as separate nodes in a distributed system, we want to minimise the chattiness of the protocol they use to communicate by keeping things as course grained as possible. Why UPDATE or DELETE rows in different tables one at a time when you could do ten at once?
+We therefore want to minimise the number of such roundtrips. Or, in other words, if we view our service layer and the database as separate nodes in a distributed system, we want to minimise the chattiness of the protocol they use to communicate by keeping things as course grained as possible. Why `UPDATE` or `DELETE` rows in different tables one at a time when you could do ten at once?
 
-Unfortunately this logic doesn't hold for INSERTs due to the need to retrieve primary key values for newly inserted rows and populate the objects to which they map so that
-these values can then be reused in subsequent INSERTs or UPDATEs within the same transaction, our objects will be in a correct state should we wish to continue using them after our database transaction has completed.
+Unfortunately this logic doesn't hold for `INSERT`s due to the need to retrieve primary key values for newly inserted rows and populate the objects to which they map so that
+these values can then be reused in subsequent `INSERT`s or `UPDATE`s within the same transaction, our objects will be in a correct state should we wish to continue using them after our database transaction has completed.
 
-Sometimes we can still bundle INSERTs in with other DDL statements but they will always be the last or last but one statement in any batch of SQL we send to the server. For numeric PKs the very last statement in a batch is a command that retrieves the PK value of the inserted row.
+Sometimes we can still bundle `INSERT`s in with other DDL statements but they will always be the last or last but one statement in any batch of SQL we send to the server. For numeric PKs the very last statement in a batch is a command that retrieves the PK value of the inserted row.
 
 Getting back to the original question therefore, we need the old version of the object so that we can compare it with the new version to find out what has changed. As already described, this then allows us to build the SQL batches we need to save those changes to the database.
 
@@ -51,9 +51,9 @@ Bottom line: YMMV.
 
 ##Why do I need to provide an object, rather than just a primary key value, to the Delete<T> method?
 
-Remember that Dapper.SimpleSave is concerned with saving hierarchies of objects to a database. Therefore, to correctly execute a DELETE it needs the complete object hierarchy, with you passing in the reference to the top level object. For example, a User.
+Remember that Dapper.SimpleSave is concerned with saving hierarchies of objects to a database. Therefore, to correctly execute a `DELETE` it needs the complete object hierarchy, with you passing in the reference to the top level object. For example, a User.
 
-In this case a single DELETE may well involve multiple DELETEs and UPDATEs across multiple tables. Dapper.SimpleSave can't work out what these should be from the primary key alone - it needs the whole object.
+In this case a single `DELETE` may well involve multiple `DELETE`s and `UPDATE`s across multiple tables. Dapper.SimpleSave can't work out what these should be from the primary key alone - it needs the whole object.
 
 Moreover, Dapper.SimpleSave only deals with writing objects to the database. It has no idea how to read them - that's what Dapper and, in particular, its multi-mapping functionality are for (or, better, [[Dapper.SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]] if you need to make use of multi-mapping). Because of this, if you give it only a primary key value, it has no idea how to rebuild the complete object hierarchy, so can't execute a correct transaction to delete that object and possibly its children.
 
