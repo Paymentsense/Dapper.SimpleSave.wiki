@@ -74,7 +74,7 @@ Dapper.SimpleSave simplifies the process of saving complex object hierarchies to
 4. [[Configuring the behaviour of Dapper.SimpleSave with attributes|Configuring the behaviour of Dapper.SimpleSave with attributes]]
 5. [[Transactions|Transactions]]
 6. [[Extension method reference|Extension method reference]]
-7. Dapper.SimpleSave and cardinality - 1:1, 1:N, N:1, and M:N relationships
+7. [[Dapper.SimpleSave and cardinality - 1:1, 1:N, N:1, and M:N relationships|Dapper.SimpleSave and cardinality]]
 8. How does Dapper.SimpleSave work?
 9. Known and intended limitations
 10. FAQ
