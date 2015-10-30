@@ -1,7 +1,7 @@
 Dapper.SimpleSave simplifies the process of saving complex object hierarchies to a relational database.
 
-* Documentation table of contents
-* Contributing
+* Find out more - documentation table of contents
+* Get involved - how to contribute
 * License
 
 ##Example
