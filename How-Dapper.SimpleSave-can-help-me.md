@@ -4,33 +4,33 @@ However, except for the most basic CRUD operations involving a single object, it
 
 Let's take the concept of a user within an organisation:
 
-* A User:
+* A user in our putative organisation:
 
-    * has one Office Phone Number,
+    * has one office phone number,
 
-    * has one Position
+    * has one position (c.f., job title),
 
-    * is a member of one or more Departments,
+    * is a member of one or more departments,
 
-    * and one or more Teams,
+    * and one or more teams,
 
-    * and has zero or more Additional Roles,
+    * and may have additional roles,
 
     * as well as a bunch of basic properties like `FirstName`, `LastName`, `Username`, `Email`, etc.
 
 
 Furthermore:
 
-* a User's roles are defined by their Position and Departments, as well as any Additional Roles they might be assigned,
+* a User's roles are defined by their position and departments, as well as any additional roles they might be assigned,
 
-* Office Phone Numbers can only be assigned to a single User,
+* Office phone numbers can only be assigned to a single User,
 
-* many Users might hold the same Position,
+* many users might hold the same position,
 
-* whilst Departments, Teams, and Roles all have many Users.
+* whilst departments, teams, and roles all have many users.
 
 
-So we can see that the relationship between Users and Office Phone Numbers is 1:1, whereas that between Users and Departments, Teams, and Roles are all M:N (i.e., many to many).
+So we can see that the relationship between users and office phone numbers is 1:1, whereas that between users and departments, teams, and roles are all M:N (i.e., many to many).
 
 In a relational database system M:N relationships are modelled using link tables. So, for example, to link the User table to Departments, we might have a Lnk_UserDepartment table whose rows contain pairs of foreign key references to rows in User and Department.
 This can be seen in Figure 1, below.
@@ -57,9 +57,9 @@ In code, however, we don't really want to be dealing with the hassle of link tab
     }
 ```
 
-Note the absence of anything resembling the modelling of link tables.
+Note the absence of anything resembling the modelling of link tables. Instead we use lists of objects, such as Departments, to link the user directly to the departments of which they're a member.
 
-When we edit a user we might change a load of their basic properties (LastName, Email, etc.), assign them to a new Position, move them to one or more new Departments, and change their Team membership (imagine they got married, came back from honeymoon, and immediately got a big promotion).
+When we edit a user we might change a load of their basic properties (`LastName`, `Email`, etc.), assign them to a new `Position`, move them to one or more new `Department`s, and change their `Team` membership (imagine they got married, came back from honeymoon, and immediately got a big promotion... or something).
 
 The point being that we want to save all these changes in one go without having to write loads of code to do it - calculating which objects need adding/updating/deleting, in what order, and what SQL we need to execute to do this - for each different object type we want to save.
 
@@ -75,10 +75,17 @@ This is where Dapper.SimpleSave comes in. It exists to:
 
 And to allow us to make sensible design decisions both in our code and in our database schemas.
 
-It means we can write code like this to save complex objects:
+It means we can write code like this to save complex objects, like the user we've just been talking about:
 
 ```c#
+// Creating a user
 connection.Create(user);
+
+// Updating a user
+connection.Update(oldVersionOfUser, newVersionOfUser);
+
+// Deleting a user
+connection.Delete(user);
 ```
 
 We don't have to worry about figuring out what needs to be saved and it what order. SimpleSave does that for us.
