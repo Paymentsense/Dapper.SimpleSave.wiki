@@ -1,3 +1,9 @@
+* [[Overview|Extension-method-reference#overview]]
+* [[Saving single root objects|Extension-method-reference#saving-single-root-objects]]
+    * [[Usage|Extension-method-reference#usage]]
+    * [[Transactions|Extension-method-reference#transactions]]
+    * [[A brief word on SoftDelete<T>(...)|Extension-method-reference#a-brief-word-on-softdeletet]]
+
 ##Overview
 
 The extension methods are designed to allow you to save changes to a root object, along with any child objects it contains, dependent upon how you've configured your DAOs.
@@ -84,7 +90,7 @@ Use `SoftDelete<T>(...)` when, rather than actually deleting records, you only w
 
 When you soft delete only the root record will be marked as soft deleted. Child records in other tables will be untouched. This is because, say you want to undo the soft delete, it becomes possible to restore the entire hierarchy or records. If we recursively soft deleted we'd lose information about any child records that may or may not have been separately soft deleted.
 
-###Extension methods for saving collections of objects
+##Saving collections of objects
 
 Use these `IDbConnection` extension methods to save collections of objects:
 
