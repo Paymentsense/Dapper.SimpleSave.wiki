@@ -13,3 +13,10 @@ If you supply the transaction yourself, you'll still get the exception, but it b
 Using external transactions
 
 Considerations for debugging - transaction isolation levels
+
+
+
+If you don't supply a transaction, instead leaving Dapper.SimpleSave to create it for you, either all the objects in the collection will be saved, or none of them will (if an error occurs). If a transaction is rolled back the exception that caused the rollback is rethrown so you'll know about it.
+
+If you supply the transaction Dapper.SimpleSave will allow exceptions to bubble up to you but won't rollback when they occur - that responsibility becomes yours.
+
