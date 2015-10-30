@@ -1,3 +1,8 @@
+* [[Overview|Configuring-the-behaviour-of-Dapper.SimpleSave-with-attributes#overview]]
+* [[Basic attributes|Configuring-the-behaviour-of-Dapper.SimpleSave-with-attributes#basic-attributes]]
+* [[Relationship cardinality attributes|Configuring-the-behaviour-of-Dapper.SimpleSave-with-attributes#relationship-cardinality-attributes]]
+* [[Example|Configuring-the-behaviour-of-Dapper.SimpleSave-with-attributes#example]]
+
 ##Overview
 
 The behaviour of Dapper.SimpleSave is controlled by decorating your DAOs with attribute indicating, for example, which properties represent primary key columns, the cardinality of relationships between tables, the names of database tables and columns (where the latter need to be overridden), etc.
