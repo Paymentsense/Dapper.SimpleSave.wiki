@@ -5,12 +5,18 @@ However, except for the most basic CRUD operations involving a single object, it
 Let's take the concept of a user within an organisation:
 
 * A User:
+
     * has one Office Phone Number,
+
     * has one Position
+
     * is a member of one or more Departments,
+
     * and one or more Teams,
+
     * and has zero or more Additional Roles,
-    * as well as a bunch of basic properties like FirstName, LastName, Username, Email, etc.
+
+    * as well as a bunch of basic properties like `FirstName`, `LastName`, `Username`, `Email`, etc.
 
 
 Furthermore:
@@ -69,4 +75,14 @@ This is where Dapper.SimpleSave comes in. It exists to:
 
 And to allow us to make sensible design decisions both in our code and in our database schemas.
 
+It means we can write code like this to save complex objects:
+
+```c#
+connection.Create(user);
+```
+
+We don't have to worry about figuring out what needs to be saved and it what order. SimpleSave does that for us.
+
 It particularly exists for those who love the simplicity of Dapper but want to write less code to save data. Likewise [[Dapper.SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]] is for those who love Dapper but who'd prefer to avoid having to write their own multi-mapping code.
+
+To find out how to use SimpleSave [[take a look at our first example|Saving-data-to-a-database]].
