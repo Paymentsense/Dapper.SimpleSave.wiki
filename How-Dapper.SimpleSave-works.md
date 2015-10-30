@@ -28,4 +28,4 @@ Should such a situation arise there are a number of options:
 
 6. For particularly complex bounded contexts, a CQRS approach may be justified but this really should be an option of last resort.
 
-For more details on (1) and (2) please see [[contributing.md|https://github.com/Paymentsense/Dapper.SimpleSave/blob/master/contributing.md]].
+For more details on (1) and (2), please see [[contributing.md|https://github.com/Paymentsense/Dapper.SimpleSave/blob/master/contributing.md]].
