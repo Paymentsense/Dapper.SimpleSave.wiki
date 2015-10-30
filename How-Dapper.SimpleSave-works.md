@@ -3,9 +3,13 @@ For pattern junkies, Dapper.SimpleSave encapsulates an implementation of a well 
 The process by which Dapper.SimpleSave saves data to the database is as follows:
 
 1. Perform a deep comparison between the current object and the previous version of that object, and build a list of differences.
+
 2. Use the list of differences to build a list of operations that describe the changes that need to be made to the corresponding database rows to make them match the new version of the object.
+
 3. Use the list of operations to build a list of commands that will provide the template for the SQL that will be generated - in particular coalesce updates into a single command for each row.
+
 4. Use the list of commands to build the minimum number of parameterised SQL batches that will update the database with the required changes.
+
 5. Execute the SQL batches sequentially as a single database transaction to update the database, resolving any previously unknown primary key values before each batch is executed.
 
 Since SQL Server does not support deferred referential integrity checks, implicit in the above is that operations are performed in the correct order to ensure that referential integrity is maintained throughout the duration of the transaction. We do not yet have an explicit topological sort step, but rather imply this with the order in which the list of operations is built. Therefore, there are possibly situations where script execution will fail that we haven't yet encountered.
