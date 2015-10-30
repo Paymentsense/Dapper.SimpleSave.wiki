@@ -1,3 +1,9 @@
+* [[Do my objects need to implement a property for every column in the corresponding database table?|#do-my-objects-need-to-implement-a-property-for-every-column-in-the-corresponding-database-table]]
+* [[Can I customise the SQL that Dapper.SimpleSave generates?|#can-i-customise-the-sql-that-dappersimplesave-generates]]
+* [[Why do I need to provide the old object when I want to save changes to an existing object (i.e., do an UPDATE)? Isn't this inefficient?|#why-do-i-need-to-provide-the-old-object-when-i-want-to-save-changes-to-an-existing-object-ie-do-an-update-isnt-this-inefficient]]
+* [[Why do I need to provide an object, rather than just a primary key value, to the Delete<T> method?|#why-do-i-need-to-provide-an-object-rather-than-just-a-primary-key-value-to-the-delete-method]]
+* [[Where do I get the old object from?|#where-do-i-get-the-old-object-from]]
+
 ##Do my objects need to implement a property for every column in the corresponding database table?
 
 No, not at all. Dapper.SimpleSave doesn't pay any attention to the actual database schema, deriving all the information it needs from your .NET types and the attribute decorations you've added to them.
