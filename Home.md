@@ -1,7 +1,7 @@
 Dapper.SimpleSave simplifies the process of saving complex object hierarchies to a relational database.
 
 * Find out more - documentation table of contents
-* Get involved - how to contribute
+* [[Get involved - how to contribute|https://github.com/Paymentsense/Dapper.SimpleSave/blob/master/contributing.md]]
 * License
 
 ##Example
