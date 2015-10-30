@@ -1,6 +1,16 @@
+##Overview
+
 The extension methods are designed to allow you to save changes to a root object, along with any child objects it contains, dependent upon how you've configured your DAOs.
 
 All methods are added to the IDbConnection interface but note that, whilst we support the interface, in reality the only RDBMS supported at present is SQL Server. Dapper.SimpleSave should work with SQL Server 2005 and later, including SQL Server 2016 CTP 2.4.
+
+It's perfectly OK to do partial creates/updates if you have a DAO that represents part of your object hierarchy (or part of a table)
+
+For example, we might define a `BasicUserDao` that contains only name, email, username, and office phone number details for faster retrieval of only these values via Dapper, and faster saving via Dapper.SimpleSave. Obviously you're on dangerous ground if you try to use one of these 'partial entities' to create new rows because you might be inadvertently violate `NOT NULL` (or other) constraints. The only warning you'll have of this is when you get an error back from the database, and your save will fail.
+
+Note that, as a general rule, if you need the full DAOhierarchy for some part of handling a request, you should use it throughout. The cost of an additional round trip to the database just to get a more slimline version of the data when you need full fat elsewhere will vastly outweigh any saving made by not building the full hierarchy.
+
+This implies a design decision: if some methods work with a partial DAO, and some with full fat, then you may wish to implement the partial DAO as a base class of the full to take advantage of polymorphism. Of course you may prefer a clean separation with no inheritance, at the cost of some duplication.
 
 ##Saving single root objects
 
@@ -141,9 +151,3 @@ Use `SoftDeleteAll<T>(...)` when, rather than actually deleting records, you onl
 Similarly `SoftDeleteAll<T>(...)` will mark all root records in the collection as soft deleted. Remember to add the `[SoftDeleteColumn]` attribute to the relevant property on your `T`s.
 
 For all methods, the same principles, particularly with respect to transactions, apply here as to the single object methods.
-
-###General points on working with the extension methods
-
-It's perfectly OK to do partial creates/updates if you have a DTO that represents part of your object hierarchy. For example, we might define a BasicUserDto that contains only name, email, username, and office phone number details for faster retrieval of only these values via Dapper, and faster saving via Dapper.SimpleSave. Obviously you're on dangerous ground if you try to use one of these 'partial entities' to create new rows because you might be missing properties corresponding to NOT NULL columns with no defaults defined, in which case you'll get an error back from the database.
-
-Note that, as a general rule, if you need the full DTO hierarchy for some part of handling a request, you should use it throughout. The cost of an additional round trip to the database just to get a more slimline version of the data when you need full fat elsewhere will vastly outweigh any saving made by not building the full hierarchy. This implies a design decision: if some methods work with a partial DTO, and some with full fat, then you may wish to implement the partial DTO as a base class of the full to take advantage of polymorphism. Of course you may prefer a clean separation with no inheritance, at the cost of some duplication.
