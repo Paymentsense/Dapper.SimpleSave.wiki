@@ -18,11 +18,28 @@ Dapper.SimpleSave supports external transactions in two ways:
 
 2. You can use `TransactionScope` <sup>([[more info|https://msdn.microsoft.com/en-us/library/system.transactions.transactionscope(v=vs.110).aspx]])</sup> to manage transactions (recommended). In this case Dapper.SimpleSave will detect that a transaction is in progress and will behave exactly as if you'd passed an `IDbTransaction` into the extension method you called.
 
-Considerations for debugging - transaction isolation levels
+##Considerations for debugging
 
+If you are using the Visual Studio debugger to step through your code you may find yourself using SQL Server Management Studio to look at what's in the database whilst you're doing it, probably by executing queries such as
 
+```sql
+SELECT * FROM myschema.MyTable WHERE MyColumn = someValue;
+```
 
-If you don't supply a transaction, instead leaving Dapper.SimpleSave to create it for you, either all the objects in the collection will be saved, or none of them will (if an error occurs). If a transaction is rolled back the exception that caused the rollback is rethrown so you'll know about it.
+Under these circumstances you may be surprised to find that data you thought had been written to the database doesn't appear in the results.
 
-If you supply the transaction Dapper.SimpleSave will allow exceptions to bubble up to you but won't rollback when they occur - that responsibility becomes yours.
+This is due to transaction isolation levels. By default SQL Server sets each connection to `READ COMMITTED` transaction isoluation. What this means is that you can only read changes that have been **committed** to the database. For changes made within a transaction this doesn't happen until the transaction itself is committed.
 
+Similar, albeit more stringent, restrictions apply to the `REPEATABLE READ`, `SNAPSHOT`, and `SERIALIZABLE` transaction isolation levels. See [[https://msdn.microsoft.com/en-GB/library/ms173763.aspx]] for more information.
+
+If in the meantime you want to read rows that have been written to the database but not yet committed you'll need to switch to the READ UNCOMMITTED level.
+
+This is easily achieved in SQL Server Management Studio by executing the following command:
+
+```sql
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+```
+
+Bear in mind that this is a connection level setting so you'll need to execute it for each new query window you open, and you'll need to execute it again if your query windows are disconnected from and reconnect to the database.
+
+Having done this you should now be able to see data written by Dapper.SimpleSave even in the middle of a transaction.
