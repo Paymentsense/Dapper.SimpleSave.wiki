@@ -13,6 +13,9 @@ public static void Create<T>(
     IDbTransaction transaction = null);
 ```
 
+Create a row for object `obj` along with rows for its children that need to be `INSERT`ed in the database. Exact behaviour will depend upon how you have decorated DAOs.
+
+
 ```C#    
 public static void Update<T>(
     this IDbConnection connection,
@@ -20,6 +23,9 @@ public static void Update<T>(
     T newObject,
     IDbTransaction transaction = null);
 ```
+
+Update the database with any differences between `oldObject` and `newObject`, and their children. Exact behaviour will depend upon how you have decorated DAOs.
+
 
 ```C#    
 public static void Delete<T>(
