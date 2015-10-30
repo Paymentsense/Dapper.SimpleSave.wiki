@@ -32,7 +32,7 @@ This is due to transaction isolation levels. By default SQL Server sets each con
 
 Similar, albeit more stringent, restrictions apply to the `REPEATABLE READ`, `SNAPSHOT`, and `SERIALIZABLE` transaction isolation levels. See [[https://msdn.microsoft.com/en-GB/library/ms173763.aspx]] for more information.
 
-If in the meantime you want to read rows that have been written to the database but not yet committed you'll need to switch to the READ UNCOMMITTED level.
+If in the meantime you want to read rows that have been written to the database but not yet committed you'll need to switch to the `READ UNCOMMITTED` level.
 
 This is easily achieved in SQL Server Management Studio by executing the following command:
 
