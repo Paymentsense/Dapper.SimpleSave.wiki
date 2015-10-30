@@ -1,4 +1,4 @@
-Dapper.SimpleSave is not EF. Nor is it NHibernate. Nor is it intended to be.
+Dapper.SimpleSave is not EF. Nor is it NHibernate. It's not intended to be.
 
 It's intended to make it easier for people who've chosen to use Dapper to save objects to a database. It doesn't support lazy loading, code first, projection, or a whole host of other functionality you might expect to find in a fully realised ORM.
 
