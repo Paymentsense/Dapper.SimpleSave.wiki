@@ -1,1 +1,71 @@
-gfgfg
+[Dapper](https://github.com/StackExchange/dapper-dot-net) makes it really easy to load rows from a database into POCOs.
+
+However, except for the most basic CRUD operations involving a single object, it doesn't help much with saving when you're dealing with complex hierarchies of objects.
+
+Let's take the concept of a user within an organisation:
+
+* A User:
+    * has one Office Phone Number,
+    * has one Position
+    * is a member of one or more Departments,
+    * and one or more Teams,
+    * and has zero or more Additional Roles,
+    * as well as a bunch of basic properties like FirstName, LastName, Username, Email, etc.
+
+
+Furthermore:
+
+* a User's roles are defined by their Position and Departments, as well as any Additional Roles they might be assigned,
+
+* Office Phone Numbers can only be assigned to a single User,
+
+* many Users might hold the same Position,
+
+* whilst Departments, Teams, and Roles all have many Users.
+
+
+So we can see that the relationship between Users and Office Phone Numbers is 1:1, whereas that between Users and Departments, Teams, and Roles are all M:N (i.e., many to many).
+
+In a relational database system M:N relationships are modelled using link tables. So, for example, to link the User table to Departments, we might have a Lnk_UserDepartment table whose rows contain pairs of foreign key references to rows in User and Department.
+This can be seen in Figure 1, below.
+
+
+**Figure 1. Visualisation of partial user schema.**
+
+In code, however, we don't really want to be dealing with the hassle of link tables. Something more OO would be better:
+
+```C#
+    public class UserDto
+    {
+        ....
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        ...
+        public OfficeNumberDto OfficeNumber { get; set; }
+        ...
+        public PositionDto Position { get; set; }
+        public IList<DepartmentDto> Department { get; set; }
+        public IList<RoleDto> AdditionalRoles { get; set; }
+        public IList<TeamDto> Team { get; set; }
+    }
+```
+
+Note the absence of anything resembling the modelling of link tables.
+
+When we edit a user we might change a load of their basic properties (LastName, Email, etc.), assign them to a new Position, move them to one or more new Departments, and change their Team membership (imagine they got married, came back from honeymoon, and immediately got a big promotion).
+
+The point being that we want to save all these changes in one go without having to write loads of code to do it - calculating which objects need adding/updating/deleting, in what order, and what SQL we need to execute to do this - for each different object type we want to save.
+
+This is where Dapper.SimpleSave comes in. It exists to:
+
+* Simplify saving complex objects to the database,
+
+* Quickly,
+
+* Reliably,
+
+* With minimal configuration,
+
+And to allow us to make sensible design decisions both in our code and in our database schemas.
+
+It particularly exists for those who love the simplicity of Dapper but want to write less code to save data. Likewise [[Dapper.SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]] is for those who love Dapper but who'd prefer to avoid having to write their own multi-mapping code.
