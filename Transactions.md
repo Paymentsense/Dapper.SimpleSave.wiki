@@ -1,16 +1,22 @@
-Default behaviour
+##Overview
 
+All SQL operations performed by Dapper.SimpleSave occur within a transaction. If you do not pass in a transaction, and you are not operating within a TransactionScope, Dapper.SimpleSave will create a transaction to encapsulate all the operations required to create, update, or delete the object(s) you supply to one of its extension methods.
 
-If you do not pass in a transaction, Dapper.SimpleSave will create a transaction to encapsulate all the operations required to create, update, or delete the object you supply to the method.
+Due to the use of transactions, extension methods behave atomically regardless of how many SQL `INSERT`s, `UPDATE`s, and `DELETE`s are performed within the scope of an individual call: they'll either all succeed, or they'll all fail.
 
-In the case where Dapper.SimpleSave creates the transaction for you, all row changes that need to be made in the database will either succeed in totality, or all of them will fail. If a transaction fails for any reason an exception will be thrown. Often this will be a SqlException, but there are other things that can go wrong - for example, Dapper.SimpleSave does perform some basic validation checks on your entities - so don't assume you'll only see SqlExceptions out of these methods.
+If a transaction fails for any reason an exception will be thrown. Often this will be a `SqlException`, but there are other things that can go wrong. For example, Dapper.SimpleSave does perform some basic validation checks on your entities, so don't assume you'll only see `SqlException`s out of these methods.
 
-If you supply the transaction yourself, you'll still get the exception, but it becomes your responsibility to decide what to do about it - i.e., whether to rollback the transaction or not.
+If you didn't supply a transaction, and are not operating within a `TransactionScope`, any error or exception in executing one of Dapper.SimpleSave's extension methods will cause the transaction SimpleSave created to rollback. Exceptions are then rethrown so that you can handle or report them in your own code.
 
+If you did supply a transaction, or call an extension method within the bounds of a `TransactionScope` you are effectively taking responsibility for managing the transaction. In other words both committing the transaction and, in the event of an error, rolling it back must be done in your code. Dapper.SimpleSave will propagate any exceptions up to your code without taking any action beyond logging.
 
+##Using external transactions
 
+Dapper.SimpleSave supports external transactions in two ways:
 
-Using external transactions
+1. You can supply an `IDbTransaction` to any extension method you call.
+
+2. You can use `TransactionScope` to manage transactions (recommended). In this case Dapper.SimpleSave will detect that a transaction is in progress and will behave exactly as if you'd passed an `IDbTransaction` into the extension method you called.
 
 Considerations for debugging - transaction isolation levels
 
