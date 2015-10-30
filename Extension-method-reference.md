@@ -34,6 +34,9 @@ public static void Delete<T>(
     IDbTransaction transaction = null);
 ```
 
+Delete `obj` along with any child rows that need to be removed. Exact behaviour will depend upon how you have decorated DAOs.
+
+
 ```C#
 public static void SoftDelete<T>(
     this IDbConnection connection,
@@ -41,14 +44,23 @@ public static void SoftDelete<T>(
     IDbTransaction transaction = null);
 ```
 
+Soft delete the row specified by `obj`. This involves setting or unsetting the value of a boolean (i.e., `BIT`) column in the row and does **not** recurse down into child objects in order to avoid losing information should you decide to undelete the row again later on. See description of the [SoftDeleteColumn] attribute for more information.
+
+###Usage
+
 To save an object, all you have to do is call the appropriate method.
 
 When using the `Update<T>` method, you must supply both the old version of the object and the new version (see [[How Dapper.SimpleSave works|How Dapper.SimpleSave works]] for an explanation).
 
 * If you only supply the old version you will end up deleting the object.
+
 * If you supply only the new version, the behaviour differs:
+
     * with no primary key specified, you'll create a new object in the database,
+
     * if a primary key value is specified and UPDATE will be executed against all columns represented by properties in your DAO
+
+Note that "cheating" `UPDATE`s, by executing them only with a new object, may lead to incorrect results in child collections of objects since Dapper.SimpleSave will not be able to tell if any objects have been added or removed.
 
 (Today's challenge: without looking at the code, see if you can figure out how Create<T> and Delete<T> are implemented.)
 
