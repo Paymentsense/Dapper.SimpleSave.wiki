@@ -14,9 +14,9 @@ If you did supply a transaction, or call an extension method within the bounds o
 
 Dapper.SimpleSave supports external transactions in two ways:
 
-1. You can supply an [[`IDbTransaction`|https://msdn.microsoft.com/en-us/library/system.data.idbtransaction(v=vs.110).aspx]] to any extension method you call.
+1. You can supply an `IDbTransaction` ([[more info|https://msdn.microsoft.com/en-us/library/system.data.idbtransaction(v=vs.110).aspx]]) to any extension method you call.
 
-2. You can use `TransactionScope` to manage transactions (recommended). In this case Dapper.SimpleSave will detect that a transaction is in progress and will behave exactly as if you'd passed an `IDbTransaction` into the extension method you called.
+2. You can use `TransactionScope` ([[more info|https://msdn.microsoft.com/en-us/library/system.transactions.transactionscope(v=vs.110).aspx]])to manage transactions (recommended). In this case Dapper.SimpleSave will detect that a transaction is in progress and will behave exactly as if you'd passed an `IDbTransaction` into the extension method you called.
 
 Considerations for debugging - transaction isolation levels
 
