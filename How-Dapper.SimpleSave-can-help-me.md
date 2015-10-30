@@ -36,18 +36,18 @@ This can be seen in Figure 1, below.
 In code, however, we don't really want to be dealing with the hassle of link tables. Something more OO would be better:
 
 ```C#
-    public class UserDto
+    public class UserDao
     {
         ....
         public string FirstName { get; set; }
         public string LastName { get; set; }
         ...
-        public OfficeNumberDto OfficeNumber { get; set; }
+        public OfficeNumberDao OfficeNumber { get; set; }
         ...
-        public PositionDto Position { get; set; }
-        public IList<DepartmentDto> Department { get; set; }
-        public IList<RoleDto> AdditionalRoles { get; set; }
-        public IList<TeamDto> Team { get; set; }
+        public PositionDao Position { get; set; }
+        public IList<DepartmentDao> Department { get; set; }
+        public IList<RoleDao> AdditionalRoles { get; set; }
+        public IList<TeamDao> Team { get; set; }
     }
 ```
 
