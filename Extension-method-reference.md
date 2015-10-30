@@ -11,18 +11,24 @@ public static void Create<T>(
     this IDbConnection connection,
     T obj,
     IDbTransaction transaction = null);
-    
+```
+
+```C#    
 public static void Update<T>(
     this IDbConnection connection,
     T oldObject,
     T newObject,
     IDbTransaction transaction = null);
-    
+```
+
+```C#    
 public static void Delete<T>(
     this IDbConnection connection,
     T obj,
     IDbTransaction transaction = null);
-    
+```
+
+```C#
 public static void SoftDelete<T>(
     this IDbConnection connection,
     T obj,
@@ -59,29 +65,39 @@ public static void CreateAll<T>(
     this IDbConnection connection,
     IEnumerable<T> newObjects,
     IDbTransaction transaction = null);
-    
+```
+
+```C#
 public static void UpdateAll<T>(
     this IDbConnection connection,
     IEnumerable<Tuple<T, T>> oldAndNewObjects,
     IDbTransaction transaction = null);
-    
+```
+
+```C#
 public static void UpdateAll<T>(
     this IDbConnection connection,
     IEnumerable<T> newObjects,
     Func<T, T> mapNewObjectToOldObject,
     IDbTransaction transaction = null);
-    
+```
+
+```C#
 public static void UpdateAllMappingFromOldObjects<T>(
     this IDbConnection connection,
     IEnumerable<T> oldObjects,
     Func<T, T> mapOldObjectToNewObject,
     IDbTransaction transaction = null);
-    
+```
+
+```C#
 public static void DeleteAll<T>(
     this IDbConnection connection,
     IEnumerable<T> oldObjects,
     IDbTransaction transaction = null);
-    
+```
+
+```C#
 public static void SoftDeleteAll<T>(
     this IDbConnection connection,
     IEnumerable<T> objects,
