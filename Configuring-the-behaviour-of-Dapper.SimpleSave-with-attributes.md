@@ -13,6 +13,8 @@ We also don't support convention based saving. Dapper.SimpleSave was initially b
 
 The only exception to this is the `[ManyToMany]` attribute, which does make some assumptions about how your link tables are structured (see below).
 
+Taking all of the above into account, the real art of using Dapper.SimpleSave effectively comes in knowing how and when to use the different attributes.
+
 ##Basic attributes
 
 * **`[Table(schemaQualifiedTableName)]`** - every type you want to save should be decorated with this attribute. We've only tested it on classes, but it ought to work with interfaces (it may not honour the contract at the moment), and structs too. You must qualify the table name with its schema, e.g., "[user].[USER_MST]". We recommend the use of square braces around identifiers to avoid running into potential issues with T-SQL reserved words, of which there are a surprisingly large number.
