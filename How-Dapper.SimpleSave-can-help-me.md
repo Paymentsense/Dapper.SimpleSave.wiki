@@ -29,7 +29,7 @@ So we can see that the relationship between Users and Office Phone Numbers is 1:
 In a relational database system M:N relationships are modelled using link tables. So, for example, to link the User table to Departments, we might have a Lnk_UserDepartment table whose rows contain pairs of foreign key references to rows in User and Department.
 This can be seen in Figure 1, below.
 
-![Visualisation of partial user schema.](https://github.com/Paymentsense/Dapper.SimpleLoad/wiki/images/UserSchema_Partial.png)
+![Visualisation of partial user schema.](images/UserSchema_Partial.png)
 
 **Figure 1. Visualisation of partial user schema.**
 
