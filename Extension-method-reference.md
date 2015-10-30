@@ -85,12 +85,17 @@ public static void CreateAll<T>(
     IDbTransaction transaction = null);
 ```
 
+Create a row for all objects in `newObjects` along with rows for their children that need to be `INSERT`ed in the database. Exact behaviour will depend upon how you have decorated DAOs. All rows for all objects will be `INSERT`ed or `UPDATE`d as part of the same transaction.
+
+
 ```C#
 public static void UpdateAll<T>(
     this IDbConnection connection,
     IEnumerable<Tuple<T, T>> oldAndNewObjects,
     IDbTransaction transaction = null);
 ```
+
+Update the database with any differences between `oldAndNewObjects`, and their children. Each `Tuple` contains a pair of old and new objects. Exact behaviour will depend upon how you have decorated DAOs. All updates will occur as part of the same transaction.
 
 ```C#
 public static void UpdateAll<T>(
@@ -100,6 +105,9 @@ public static void UpdateAll<T>(
     IDbTransaction transaction = null);
 ```
 
+Update the database with any differences between `newObjects` and the old objects they map to in `mapNewObjectToOldObject`, and their children. Exact behaviour will depend upon how you have decorated DAOs. All updates will occur as part of the same transaction.
+
+
 ```C#
 public static void UpdateAllMappingFromOldObjects<T>(
     this IDbConnection connection,
@@ -108,12 +116,18 @@ public static void UpdateAllMappingFromOldObjects<T>(
     IDbTransaction transaction = null);
 ```
 
+Update the database with any differences between `oldObjects` and the new objects they map to in `mapOldObjectToNewObject`, and their children. Exact behaviour will depend upon how you have decorated DAOs. All updates will occur as part of the same transaction.
+
+
 ```C#
 public static void DeleteAll<T>(
     this IDbConnection connection,
     IEnumerable<T> oldObjects,
     IDbTransaction transaction = null);
 ```
+
+Delete all objects in `oldObjects` along with any child rows that need to be removed. Exact behaviour will depend upon how you have decorated DAOs. All `DELETE`s and `UPDATE`s will be performed in the same transaction.
+
 
 ```C#
 public static void SoftDeleteAll<T>(
@@ -122,9 +136,11 @@ public static void SoftDeleteAll<T>(
     IDbTransaction transaction = null);
 ```
 
-The same principles, particularly with respect to transactions, apply here as to the single object methods.
+Use `SoftDeleteAll<T>(...)` when, rather than actually deleting records, you only want to mark them as deleted by setting a `BIT`/`bool` value on a column. You need to mark the property corresponding to this column with the `[SoftDeleteColumn]` attribute.
 
 Similarly `SoftDeleteAll<T>(...)` will mark all root records in the collection as soft deleted. Remember to add the `[SoftDeleteColumn]` attribute to the relevant property on your `T`s.
+
+For all methods, the same principles, particularly with respect to transactions, apply here as to the single object methods.
 
 ###General points on working with the extension methods
 
