@@ -1,3 +1,5 @@
+##Overview
+
 The behaviour of Dapper.SimpleSave is controlled by decorating your DAOs with attribute indicating, for example, which properties represent primary key columns, the cardinality of relationships between tables, the names of database tables and columns (where the latter need to be overridden), etc.
 
 In future we may support alternative configuration mechanisms, such as wire-up, which would mean the types being saved don't need to know anything about Dapper.SimpleSave. If this is particularly of interest to you, please start a discussion TODO: LINK, or submit a pull request.
