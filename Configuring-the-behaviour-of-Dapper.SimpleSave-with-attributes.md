@@ -4,6 +4,8 @@ In future we may support alternative configuration mechanisms, such as wire-up, 
 
 We also don't support convention based saving. Dapper.SimpleSave was initially built to help us work with a database that was too complex for convention over configuration to be really helpful, since there would have been so many exceptions where some level of configuration would be needed. This doesn't mean that we wouldn't consider supporting convention over configuration in future, but it's not there at the moment. Again, if it's of interest to you please consider discussing it on our Google Group, or submit a pull request.
 
+The only exception to this is the `[ManyToMany]` attribute, which does make some assumptions about how your link tables are structured (see below).
+
 ##Basic attributes
 
 * **`[Table(schemaQualifiedTableName)]`** - every type you want to save should be decorated with this attribute. We've only tested it on classes, but it ought to work with interfaces (it may not honour the contract at the moment), and structs too. You must qualify the table name with its schema, e.g., "[user].[USER_MST]". We recommend the use of square braces around identifiers to avoid running into potential issues with T-SQL reserved words, of which there are a surprisingly large number.
@@ -22,13 +24,23 @@ We also don't support convention based saving. Dapper.SimpleSave was initially b
 * **`[OneToOne]`** - one to one relationships can be defined with the foreign key either on the parent or the child. Therefore, if the property is also marked with a `[ForeignKey]` (see below), Dapper.SimpleSave will assume there is an underlying column containing the foreign key value (again, renaming with `[Column]` is fine) in the parent entity. Otherwise it will assume the foreign key is in the child entity and you should supply the name of the FK column to the constructor for `[OneToOne]`, and mark the appropriate property on the child type with a `[ForeignKey]` attribute.
 * **`[ForeignKey(Type referencedDto)]`** - in practice, rarely needed. Marks a property as a foreign key relationship with the specified DTO. Generally only needed for one to one relationships.
 
-##Example: decorating UserDto
+##Example
 
-Taking our UserDto above as an example, the final decorated version looks like this:
+We've talked elsewhere about the concept of a user in an organisation, with the following properties:
+
+* A User:
+    * has one Office Phone Number,
+    * has one Position
+    * is a member of one or more Departments,
+    * and one or more Teams,
+    * and has zero or more Additional Roles,
+    * as well as a bunch of basic properties like FirstName, LastName, Username, Email, etc.
+
+Here's what a DAO for our user type might look like after we've decorated it with Dapper.SimpleSave attributes:
 
 ```c#
     [Table("[user].USER_MST")]
-    public class UserDto
+    public class UserDao
     {
         [PrimaryKey]
         public int? UserKey { get; set; }
@@ -46,19 +58,19 @@ Taking our UserDto above as an example, the final decorated version looks like t
         public string BusinessMobileNumber { get; set; }
         [Column("OfficeNumberKey")]
         [OneToOne]
-        [ForeignKeyReference(typeof(OfficeNumberDto))]
-        public OfficeNumberDto OfficeNumber { get; set; }
+        [ForeignKeyReference(typeof(OfficeNumberDao))]
+        public OfficeNumberDao OfficeNumber { get; set; }
         public string VirtualLineNumber { get; set; }
         public string EmailAddress { get; set; }
         public int PasswordFailureCount { get; set; }
         [ManyToOne]
         [Column("PositionKey")]
-        public PositionDto Position { get; set; }
+        public PositionDao Position { get; set; }
         [ManyToMany("[user].USER_DEPARTMENT_LNK")]
-        public IList<DepartmentDto> Department { get; set; }
+        public IList<DepartmentDao> Department { get; set; }
         [ManyToMany("[user].USER_ADDITIONAL_ROLES_LNK")]
-        public IList<RoleDto> AdditionalRoles { get; set; }
+        public IList<RoleDao> AdditionalRoles { get; set; }
         [ManyToMany("[user].USER_TEAM_LNK")]
-        public IList<TeamDto> Team { get; set; }
+        public IList<TeamDao> Team { get; set; }
     }
 ```
