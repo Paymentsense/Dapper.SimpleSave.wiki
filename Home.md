@@ -68,7 +68,7 @@ Dapper.SimpleSave simplifies the process of saving complex object hierarchies to
 
 ##Documentation
 
-1. Getting Started
+1. [[Getting Started|Getting-Started]]
 2. How can Dapper.SimpleSave help me?
 3. Saving data to the database - a simple example
 4. Configuring the behaviour of Dapper.SimpleSave with attributes
