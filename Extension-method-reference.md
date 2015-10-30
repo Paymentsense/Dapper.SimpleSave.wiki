@@ -44,7 +44,7 @@ public static void SoftDelete<T>(
     IDbTransaction transaction = null);
 ```
 
-Soft delete the row specified by `obj`. This involves setting or unsetting the value of a boolean (i.e., `BIT`) column in the row and does **not** recurse down into child objects in order to avoid losing information should you decide to undelete the row again later on. See description of the [SoftDeleteColumn] attribute for more information.
+Soft delete the row specified by `obj`. This involves setting or unsetting the value of a boolean (i.e., `BIT`) column in the row and does **not** recurse down into child objects in order to avoid losing information should you decide to undelete the row again later on. See description of the `[SoftDeleteColumn]` attribute for more information.
 
 ###Usage
 
