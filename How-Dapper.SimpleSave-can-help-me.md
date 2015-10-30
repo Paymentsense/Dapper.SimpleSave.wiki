@@ -31,7 +31,7 @@ This can be seen in Figure 1, below.
 
 ![Visualisation of partial user schema.](images/UserSchema_Partial.png)
 
-**Figure 1. Visualisation of partial user schema.**
+**Figure 1. Visualisation of partial user schema. (Right-click and Open Image in New Tab to view full sized version.)**
 
 In code, however, we don't really want to be dealing with the hassle of link tables. Something more OO would be better:
 
