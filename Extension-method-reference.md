@@ -40,7 +40,11 @@ When using the `Update<T>` method, you must supply both the old version of the o
 
 (Today's challenge: without looking at the code, see if you can figure out how Create<T> and Delete<T> are implemented.)
 
-####A brief word on `SoftDelete<T>(...)`
+###Transactions
+
+All SQL commands Dapper.SimpleSave issues will be executed within a transaction. This can be a transaction you create, or otherwise Dapper.SimpleSave will create one for you. See [[Transactions]] for more information.
+
+###A brief word on `SoftDelete<T>(...)`
 
 Use `SoftDelete<T>(...)` when, rather than actually deleting records, you only want to mark them as deleted by setting a `BIT`/`bool` value on a column. You need to mark the property corresponding to this column with the `[SoftDeleteColumn]` attribute.
 
@@ -52,35 +56,39 @@ Use these `IDbConnection` extension methods to save collections of objects:
 
 ```C#
 public static void CreateAll<T>(
-    this IDbConnection connection, IEnumerable<T> newObjects,
+    this IDbConnection connection,
+    IEnumerable<T> newObjects,
     IDbTransaction transaction = null);
     
 public static void UpdateAll<T>(
-    this IDbConnection connection, IEnumerable<Tuple<T, T>> oldAndNewObjects,
+    this IDbConnection connection,
+    IEnumerable<Tuple<T, T>> oldAndNewObjects,
     IDbTransaction transaction = null);
     
 public static void UpdateAll<T>(
-    this IDbConnection connection, IEnumerable<T> newObjects,
-    Func<T, T> mapNewObjectToOldObject, IDbTransaction transaction = null);
+    this IDbConnection connection,
+    IEnumerable<T> newObjects,
+    Func<T, T> mapNewObjectToOldObject,
+    IDbTransaction transaction = null);
     
 public static void UpdateAllMappingFromOldObjects<T>(
-    this IDbConnection connection, IEnumerable<T> oldObjects,
-    Func<T, T> mapOldObjectToNewObject, IDbTransaction transaction = null);
+    this IDbConnection connection,
+    IEnumerable<T> oldObjects,
+    Func<T, T> mapOldObjectToNewObject,
+    IDbTransaction transaction = null);
     
 public static void DeleteAll<T>(
-    this IDbConnection connection, IEnumerable<T> oldObjects,
+    this IDbConnection connection,
+    IEnumerable<T> oldObjects,
     IDbTransaction transaction = null);
     
 public static void SoftDeleteAll<T>(
-    this IDbConnection connection, IEnumerable<T> objects,
+    this IDbConnection connection,
+    IEnumerable<T> objects,
     IDbTransaction transaction = null);
 ```
 
 The same principles, particularly with respect to transactions, apply here as to the single object methods.
-
-If you don't supply a transaction, instead leaving Dapper.SimpleSave to create it for you, either all the objects in the collection will be saved, or none of them will (if an error occurs). If a transaction is rolled back the exception that caused the rollback is rethrown so you'll know about it.
-
-If you supply the transaction Dapper.SimpleSave will allow exceptions to bubble up to you but won't rollback when they occur - that responsibility becomes yours.
 
 Similarly `SoftDeleteAll<T>(...)` will mark all root records in the collection as soft deleted. Remember to add the `[SoftDeleteColumn]` attribute to the relevant property on your `T`s.
 
