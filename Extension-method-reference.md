@@ -3,6 +3,7 @@
     * [[Usage|Extension-method-reference#usage]]
     * [[Transactions|Extension-method-reference#transactions]]
     * [[A brief word on SoftDelete<T>(...)|Extension-method-reference#a-brief-word-on-softdeletet]]
+* [[Saving collections of objects|Extension-method-reference#saving-collections-of-objects]]
 
 ##Overview
 
