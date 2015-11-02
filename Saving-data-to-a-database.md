@@ -29,3 +29,10 @@ Let's say we have created a database with the simplified `[user]` schema shown i
 **Figure 1. Simplified user schema, showing how we map a user to departments and logins. (Right-click and *Open in new tab* for full size.)**
 
 What we want to be able to do is save and load users. Loading is covered by the [[Dapper.SimpleLoad documentation|https://github.com/Paymentsense/Dapper.SimpleLoad]].
+
+## Define POCO entities
+
+Now we need to define POCO entities for the above. These are pretty simple, as you can see in the script below.
+
+<script src="https://gist.github.com/bartread/6afdcafbec3c5f567ba2.js"></script>
+
