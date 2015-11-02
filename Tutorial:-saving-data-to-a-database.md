@@ -14,5 +14,7 @@ Your general workflow in using Dapper.SimpleSave is:
 
 4. Use the `IDbConnection` extension methods that Dapper.SimpleSave introduces to `INSERT`, `UPDATE`, and `DELETE` data in your database.
 
-Each of these four steps is straightforward but you need to bear in mind that Dapper.SimpleSave is **NOT** EF. It's much lower level and doesn't do many of the things, or support many of the scenarios, that EF does - nor is it intended to. Dapper.SimpleSave gives you more direct control, partly because you can easily fall back to using Dapper itself or even raw ADO.NET, but it also requires you to do more work.
+Each of these four steps is straightforward but you need to bear in mind that Dapper.SimpleSave is an extension, or a helper library, for Dapper.
+
+It is **NOT** EF. It's much lower level and doesn't do many of the things, or support many of the scenarios, that EF does - nor is it intended to. Dapper.SimpleSave gives you more direct control, partly because you can easily fall back to using Dapper itself or even raw ADO.NET, but it also requires you to do more work.
 
