@@ -24,6 +24,8 @@ It is **NOT** EF. It's much lower level and doesn't do many of the things, or su
 
 Let's say we have created a database with the simplified `[user]` schema shown in figure 1 below. As you can see, there are just four tables.
 
+![Simplified user schema](images/SimplifiedUserSchema.png)
+
 **Figure 1. Simplified user schema, showing how we map a user to departments and logins.**
 
 What we want to be able to do is save and load users. Loading is covered by the [[Dapper.SimpleLoad documentation|https://github.com/Paymentsense/Dapper.SimpleLoad]].
