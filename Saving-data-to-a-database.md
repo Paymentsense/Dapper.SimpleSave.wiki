@@ -1,3 +1,5 @@
+##Overview
+
 Dapper.SimpleSave is intended to support what EF users would call a "database first" scenario. I.e., you already have a database, and you want an easy way to get data in and out of it from a .NET application.
 
 It doesn't do any kind of code or schema generation for you: you should already have a schema, and you'll write simple POCO entities from which Dapper.SimpleSave will save data to the database. These are also used by Dapper or Dapper.SimpleLoad to load data.
@@ -18,3 +20,10 @@ Each of these four steps is straightforward but you need to bear in mind that Da
 
 It is **NOT** EF. It's much lower level and doesn't do many of the things, or support many of the scenarios, that EF does - nor is it intended to. Dapper.SimpleSave gives you more direct control, partly because you can easily fall back to using Dapper itself or even raw ADO.NET, but it also requires you to do more work.
 
+## Creating the database
+
+Let's say we have created a database with the simplified `[user]` schema shown in figure 1 below. As you can see, there are just four tables.
+
+**Figure 1. Simplified user schema, showing how we map a user to departments and logins.**
+
+What we want to be able to do is save and load users. Loading is covered by the [[Dapper.SimpleLoad documentation|https://github.com/Paymentsense/Dapper.SimpleLoad]].
