@@ -135,7 +135,7 @@ Here's what it does care about:
 
 All we need to do is mark up our POCOs with attributes that correspond to any of the above. Let's take a look at these in more detail.
 
-***Tables***
+###Tables
 
 At the most basic level Dapper.SimpleSave needs to know which POCOs map to which database tables. This is achieved with the `[Table]` attribute, which takes a single string parameter called `schemaQualifiedTableName` in its constructor.
 
@@ -183,7 +183,7 @@ namespace SimpleSavePocoEntities
 
 So far, so good. On to primary keys...
 
-***Primary keys***
+###Primary keys
 
 Every table that Dapper.SimpleSave writes to must have a single primary key column. This is so that SimpleSave can uniquely identify a single row when issuing `UPDATE` and `DELETE` statements.
 
@@ -273,3 +273,101 @@ namespace SimpleSavePocoEntities
 ```
 
 Note that we've now made all our primary key properties nullable, as well as adding the `[PrimaryKey]` attribute to all of them.
+
+###Foreign key relationships
+
+Foreign keys are used to describe relationships between tables. In C# code we can obviously directly reference other POCO types through properties. Dapper.SimpleSave supports the use of single values or lists.
+
+Only foreign key relationships that reference the primary key column of the referenced table, via a column of the same type in the referencing table, are supported.
+
+Dapper.SimpleSave needs to know a little more about these relationships in order to be able to determine which POCO represents the referencing table and which the referenced. This enables it to work out in which order INSERTs, UPDATEs, and DELETEs should be done. For this reason it has a number of cardinality attributes with which you can decorate properties that reference other POCO types:
+
+* `[OneToMany]` indicates that there are potentially many child object rows for each parent object row. In this case the foreign key relationship is from the child table to the parent table. The child table will contain a column that references the primary key column of the parent table. The parent table will not contain a column referencing the child table.
+
+* `[ManyToOne]` indicates that there are potentially many parent object rows for each child object row. In this case the foreign key relationship is from the parent table to the child table, and the parent table will contain a column that references the primary key column of the child table.
+
+* `[ManyToMany]` indicates that each parent object may reference many child objects and vice versa. This is modelled in the database using a link table that has foreign key columns pointing at both parent and child tables. For this to work we need to tell Dapper.SimpleSave what the link table is called. We also need the names of the foreign key columns in the link table to match those of the primary key columns in the parent and child tables (yet another reason why using the name "ID" for all INT primary key columns isn't always the best idea). Dapper.SimpleSave will ignore any other columns in the link table. This means that if there are other columns you care about you should model the link table with its own POCO type. You can then reference it from the parent POCO using a [OneToMany] relationship, and add a [ManyToOne] relationship from the link POCO to the child POCO.
+
+* `[OneToOne]` indicates that each parent object row references at most one child object row. In this case the foreign key column can be on either the parent or the child. If it's on the child you'll need to pass in a string to the attribute's constructor telling Dapper.SimpleSave what the column name is.
+
+In addition to the above there's also a `[ForeignKeyReference]` attribute that you use to decorate any properties representing foreign key columns. The constructor for this takes the `Type` of the POCO the column references. This attribute removes ambiguity where multiple columns of the same data type exist, and is also used by Dapper.SimpleSave to determine which properties to update when referenced rows are inserted. Properties marked with this attribute should be `int?`, `long?` or `Guid?` - the same as for primary keys.
+
+In our example we have a couple of interesting relationships:
+
+1. A many to many relationship between users and departments, which uses a link table. We can use a `[ManyToMany]` attribute for this.
+
+2. A one to many relationship between users and logins. No link table here obviously, so we'll just using `[OneToMany]`, along with a `[ForeignKeyReference]`.
+
+Here's what that looks like in code:
+
+```c#
+using System;
+using System.Collections.Generic;
+
+namespace SimpleSavePocoEntities
+{
+    [Table("[user].[USER_MST]")]
+    public class UserDao
+    {
+        [PrimaryKey]
+        public int? UserKey { get; set; }
+
+        ...
+
+        [ManyToMany("[user].[USER_DEPARTMENT_LNK]")]
+        public IList<DepartmentDao> Departments {get; set;}
+
+        [OneToMany]
+        public IList<LoginDao> Logins {get; set;}
+    }
+    
+    [Table("[user].[DEPARTMENT_ENUM]")]
+    public class DepartmentDao
+    {
+        [PrimaryKey]
+        public int? DepartmentKey { get; set; }
+        ...
+    }
+    
+    [Table("[user].[LOGIN_TRN]")]
+    public class LoginDao
+    {
+        [PrimaryKey]
+        public int? LoginKey { get; set; }
+
+        [ForeignKeyReference(typeof(UserDao))]
+        public int? UserKey { get; set; }
+        ...
+    }
+    
+    // Strictly, we don't need this, but it allows us to
+    // supply this type to the ReferenceDataRepository
+    // (see later) to retrieve a list of possible values
+    // for use, e.g., in a web interface
+    [Table("[user].[LOGIN_RESULT_ENUM]")]
+    public enum UserLoginResultEnum : int
+    {
+       ...
+    }
+}
+```
+
+See how we've added cardinality attributes to `UserDao`'s' `Departments` and `Logins` properties. We haven't had to make any changes to `DepartmentDao` because it doesn't have any properties representing foreign key columns. `LoginDao`, on the other hand, has a `UserKey` property, which represents a foreign key column referencing the `[user].[USER_MST]` table representing by `UserDao`. We therefore add a `[ForeignKeyReference(typeof(UserDao))]` attribute to this property.
+
+It's extremely unlikely that this would happen in the scenario we have here, but say we wanted to insert a new `UserDao` with a corresponding `LoginDao` at the same time. The decorations we've just described allow Dapper to determine that it should `INSERT` the `UserDao` row first, then set the primary key value from the inserted row in the `LoginDao`'s `UserKey` property, before then `INSERT`ing the `LoginDao`.
+
+###Mapping properties to columns with a different name
+
+We don't have an example where we need to do this here, but sometimes it's helpful to give your property a different name to the underlying database column. That's absolutely fine but Dapper.SimpleSave still needs to know what the underlying column is called. You can do this by adding the `[Column]` attribute to your property. For example:
+
+```c#
+    [ManyToOne]
+    [ForeignKeyReference(typeof(PhoneNumberDao))]
+    [Column("OfficeNumberKey")]
+    public PhoneNumberDao OfficeNumber { get; set; }
+```
+
+`OfficeNumber` is obviously a better fit for a property that returns a POCO than `OfficeNumberKey` and with the `[Column]` attribute we can achieve better naming in our C# code.
+
+Note the use of the `[ForeignKeyReference]` attribute here, even though it doesn't look like it should be necessary because the property is a POCO type rather than, say, just an `int?`. For now it's a limitation of Dapper.SimpleSave that this is still required, although we hope to remove the need for it in the future - see [[this issue|https://github.com/Paymentsense/Dapper.SimpleSave/issues/11]].
+
