@@ -129,9 +129,9 @@ Here's what it does care about:
 * Primary keys
 * Foreign key relationships between tables, and their cardinalities (one to many, many to one, etc.)
 * Any properties that map to columns with a different name from the property name
-* Any columns you don't want to save
-* Any columns that should be treated as read only, or reference data (and, likewise, any tables that contain only reference - also referred to as static - data)
+* Any properties or types that should be treated as read only/reference data (and, likewise, any tables that contain only reference - also referred to as static - data)
 * Any column that is used to mark a row as being deleted
+* Any columns you don't want to save
 
 All we need to do is mark up our POCOs with attributes that correspond to any of the above. Let's take a look at these in more detail.
 
@@ -370,4 +370,69 @@ We don't have an example where we need to do this here, but sometimes it's helpf
 `OfficeNumber` is obviously a better fit for a property that returns a POCO than `OfficeNumberKey` and with the `[Column]` attribute we can achieve better naming in our C# code.
 
 Note the use of the `[ForeignKeyReference]` attribute here, even though it doesn't look like it should be necessary because the property is a POCO type rather than, say, just an `int?`. For now it's a limitation of Dapper.SimpleSave that this is still required, although we hope to remove the need for it in the future - see [[this issue|https://github.com/Paymentsense/Dapper.SimpleSave/issues/11]].
+
+###Handling read-only/reference/static data
+
+If we think about our user sub-domain, it seems likely that the company would have a finite number of well-defined departments (e.g., sales, pro-support, IT, customer service, marketing, etc.) and that we might not want some spurious update to a user to be able to create a new department. We probably want to manage those separately, and treat the departments as read-only in this case. I.e., users can be linked to existing departments, but we don't want people creating and deleting departments by adding and removing them from users.
+
+This is where the `[ReferenceData]` attribute comes in. Marking a POCO type as reference data means it'll be treated as read-only by SimpleSave. In other words it won't try to make any updates to it, but will just link these rows to rows in other tables that reference them.
+
+The one exception here is that your `[ReferenceData]` table is allowed to have an updateable foreign key column that points to a row in another table. This can be handy in situations such as where you have a finite pool of phone numbers to assign to people and each phone number can be assigned to at most one person. You don't want to change the phone numbers themselves - just update the foreign key indicating which user they belong to. If you want to do this you'll need to pass `hasUpdateableForeignKeys = true` into the attribute's constructor when you add it to the type.
+
+You can also mark properties with the `[ReferenceData]` type if you want the POCO type of the property to be treated as reference/static data only in that context.
+
+Going back to our example, adding the `[ReferenceData]` attribute gives us:
+
+```c#
+using System;
+using System.Collections.Generic;
+
+namespace SimpleSavePocoEntities
+{
+    [Table("[user].[USER_MST]")]
+    public class UserDao
+    {
+        [PrimaryKey]
+        public int? UserKey { get; set; }
+
+        ...
+
+        [ManyToMany("[user].[USER_DEPARTMENT_LNK]")]
+        public IList<DepartmentDao> Departments {get; set;}
+
+        [OneToMany]
+        public IList<LoginDao> Logins {get; set;}
+    }
+    
+    [Table("[user].[DEPARTMENT_ENUM]")]
+    [ReferenceData]
+    public class DepartmentDao
+    {
+        [PrimaryKey]
+        public int? DepartmentKey { get; set; }
+        ...
+    }
+    
+    [Table("[user].[LOGIN_TRN]")]
+    public class LoginDao
+    {
+        [PrimaryKey]
+        public int? LoginKey { get; set; }
+
+        [ForeignKeyReference(typeof(UserDao))]
+        public int? UserKey { get; set; }
+        ...
+    }
+    
+    // Strictly, we don't need this, but it allows us to
+    // supply this type to the ReferenceDataRepository
+    // (see later) to retrieve a list of possible values
+    // for use, e.g., in a web interface
+    [Table("[user].[LOGIN_RESULT_ENUM]")]
+    public enum UserLoginResultEnum : int
+    {
+       ...
+    }
+}
+```
 
