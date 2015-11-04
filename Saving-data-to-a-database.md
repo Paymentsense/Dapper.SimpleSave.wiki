@@ -474,9 +474,30 @@ using (var connection = new SqlConnection("your connection string here")
 
 ```
 
-First and most important point. Note that we have not assigned any values to the primary key property of `UserDao`. The `DepartmentDao` has one because it's reference data and we need it to add a row to the mapping table correctly.
+First and most important point. Note that we have not assigned a value to the primary key property of `UserDao`. The `DepartmentDao` has one because it's reference data and we need it to add a row to the mapping table correctly.
 
 Note that we haven't bothered adding any `LoginDao`s at this point. I've also skipped out setting most of the boring properties.
 
-With the `DepartmentDao`s I
+With the `DepartmentDao`s I've created one purely for illustrative purposes. In reality you'd probably keep track of a list of them and assign them from there. Note that the `DepartmentDao` does have a value for its `DepartmentKey` primary key property because we're just creating a mapping in the `[user].[USER_DEPARTMENT_LNK]` link table.
 
+And this is an important point.
+
+Dapper.SimpleSave treats `[ManyToMany]` and `[ManyToOne]` relationships in a special way.
+
+First, let's deal with the situation we have here: the child type in the relationship is marked as `[ReferenceData]`. In this scenario:
+
+* For a `[ManyToMany]` relationship, SimpleSave will simply create, update, or delete mappings in the link table passed to the `[ManyToMany]` attribute - it will never make changes to the child row in the database.
+* For a `[ManyToOne]` relationship, SimpleSave will reference the child row from the parent row but will never create, update, or delete child rows themselves.
+
+What about when the property or child POCO type isn't marked as `[ReferenceData]`?
+
+In this case because child objects in these relationships can be referenced by many other rows in the database SimpleSave will:
+
+* create new rows for child POCOs that have no primary key value
+* update child POCOs that have property changes
+
+What it won't ever do is delete rows corresponding to child POCOs in `[ManyToMany]` or `[ManyToOne]` relationships because it has no way of knowing whether or not they're referenced from anywhere else.
+
+###Updating a user record
+
+Let's say we want to update a user who already exists in the database.
