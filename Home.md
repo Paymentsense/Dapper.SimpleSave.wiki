@@ -72,7 +72,7 @@ Dapper.SimpleSave simplifies the process of saving complex object hierarchies to
 
 1. [[Getting Started|Getting-Started]]
 2. [[How can Dapper.SimpleSave help me?|How-Dapper.SimpleSave-can-help-me]]
-3. [[Saving data to a database - a simple example|Saving-data-to-a-database]]
+3. [[Tutorial: Saving data to a database|https://github.com/Paymentsense/Dapper.SimpleSave/wiki/Tutorial:-Saving-data-to-a-database]]
 4. [[Configuring the behaviour of Dapper.SimpleSave with attributes|Configuring the behaviour of Dapper.SimpleSave with attributes]]
 5. [[Transactions|Transactions]]
 6. [[Extension method reference|Extension method reference]]
