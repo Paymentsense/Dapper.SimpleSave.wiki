@@ -500,4 +500,11 @@ What it won't ever do is delete rows corresponding to child POCOs in `[ManyToMan
 
 ###Updating a user record
 
-Let's say we want to update a user who already exists in the database.
+Let's say we want to update a user who already exists in the database. To do this SimpleSave needs access to the old version of the object (the version currently saved in the database), and the new version of the object, which contains the modifications. It needs this because it needs to know what columns to update.
+
+So where do we get the old objects from? There are a couple of approaches:
+
+1. Load the old object from the database, or from a cache&lowast;.
+2. Use a deep clone of the object for modifications, and keep the original hanging around as the old object.
+
+*&lowast;Be careful with cached instances. If you end up modifying the cached instance as your "new object" you many find that the old and new objects are identical. If you want to use a cached instance you may be better off with approach (2).*
