@@ -436,3 +436,47 @@ namespace SimpleSavePocoEntities
 }
 ```
 
+We've now done everything we need to start saving objects to the database with Dapper.SimpleSave.
+
+So far I haven't talked about using columns to mark rows as "deleted", or ignoring properties. We don't need those features in this situation but I'll explain them at the end, just so you know how to use them if and when you do need them.
+
+##Using IDbConnection extension methods to save objects
+
+OK, let's write some data to the database. First off...
+
+###Creating a new user record
+
+Here's some outline code to create a new user in the database:
+
+```c#
+var user = new UserDao {
+    FirstName = "emmett",
+    LastName = "Brown",
+    Username = "doc.brown",
+    ...
+    Departments = new List<DepartmentDao> {
+        // Create, or more likely assign, DepartmentDaos;
+        // I'm newing one up here just for illustration
+        new DepartmentDao {
+            DepartmentKey = 1,
+            Name = "Mad Scientists",
+            Description = "Time machines are our speciality.",
+            IsExternal = true,
+            IsSalesChannel = true
+        }
+    }
+}
+
+using (var connection = new SqlConnection("your connection string here")
+{
+    connection.Create(user);
+}
+
+```
+
+First and most important point. Note that we have not assigned any values to the primary key property of `UserDao`. The `DepartmentDao` has one because it's reference data and we need it to add a row to the mapping table correctly.
+
+Note that we haven't bothered adding any `LoginDao`s at this point. I've also skipped out setting most of the boring properties.
+
+With the `DepartmentDao`s I
+
