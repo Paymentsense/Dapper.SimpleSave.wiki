@@ -500,6 +500,8 @@ In this case because child objects in these relationships can be referenced by m
 
 What it won't ever do is delete rows corresponding to child POCOs in `[ManyToMany]` or `[ManyToOne]` relationships because it has no way of knowing whether or not they're referenced from anywhere else.
 
+**IMPORTANT NOTE**: if child objects hold foreign key references to ancestor objects other than there immediate parents you'll need to wire these up manually after the save.
+
 ###Updating a user record
 
 Let's say we want to update a user who already exists in the database. To do this SimpleSave needs access to the old version of the object (the version currently saved in the database), and the new version of the object, which contains the modifications. It needs this because it needs to know what columns to update.
@@ -651,7 +653,7 @@ If you really do need to delete a child object in a `[ManyToMany]` or `[ManyToOn
 
 That's fine. One of the ways you can do this is to break up the save into multiple steps by ignoring certain properties using `[SimpleSaveIgnore]`. You then save any associated child objects separately, and you can perform any custom logic you need between each step.
 
-A couple of points:
+Some **IMPORTANT** points:
 
 * You'll need to think about the order in which you save things based on the cardinality of relationships:
 
@@ -668,3 +670,17 @@ A couple of points:
         * If foreign key column is in child object, proceed as for `[OneToMany]`
 
 * Make sure you create and manage your own transaction if you break up a save into multiple steps - I recommend using a `TransactionScope` for this, rather than an `IDbTransaction`, because then you don't have to worry about passing around an object representing the transaction.
+
+* You'll need to wire up primary keys yourself afterwards between objects saved in the different steps; you may also need to do some wire-up between steps depending upon how objects are created. If you're dealing with a circular reference (a pox be upon them) you'll also need to save again after you've done the wire-up. Don't worry: only a single SQL command should be issued so it won't be expensive.
+
+##Transactions
+
+I mentioned transactions above. Dapper.SimpleSave is *always* transactional. Every call to an extension method uses a transaction, but there are many cases where you'll want (or need) to manage transactions yourself. Please see the [[documentation on transactions|https://github.com/Paymentsense/Dapper.SimpleSave/wiki/Transactions]] for more information.
+
+##Conclusion
+
+That's it for our introductory tutorial. You should now be in a good position to start using SimpleSave.
+
+Take a look at the other sections in the [[documentation|https://github.com/Paymentsense/Dapper.SimpleSave/wiki/Documentation]] for more detailed information.
+
+Also, consider checking out [[Dapper.SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]] to help you load objects as well.
