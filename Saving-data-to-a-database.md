@@ -543,7 +543,7 @@ public void ChangeUsername(int userKey, string newUsername)
 
 Note that I'm very lazily using [[Automapper|http://automapper.org/]] to create my deep clone. If you want to know more about this, please check out the [[Automapper documentation|https://github.com/AutoMapper/AutoMapper/wiki]].
 
-All SimpleSave is going to do in this case is issue an `UPDATE` statement to change the username.
+All SimpleSave is going to do in this case is issue an `UPDATE` statement to change the username. Note that if the old object doesn't exist, the result will be an `INSERT` of the new object.
 
 This is pretty simple, but what if I do something more complex like change the contents of the `Departments` collection?
 
@@ -578,16 +578,93 @@ Here's how that would look:
 
 Basically identical. The only difference here, apart from the way we've chosen to modify the object, is in the scripts that SimpleSave will execute against the database. In this case it will issue two command. Firstly, a `DELETE` against the `[user].[USER_DEPARTMENT_LNK]` table to remove the original mapping to the "Mad Scientists" department.  Secondly, an `INSERT` against the same table to add the new mapping to the "Directors" department.
 
+Your new user might be an object sent back to you by a client, in which case you can usually just pull the old user directly from the database (or from a cache), and you won't need to clone it. What you *will* need to do is validate the new user before you save it, because you can't trust anything from a client (remember [[fallacy 4|https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing]]?). You need to make sure that everything you expect to be there is, and that anything that shouldn't be there isn't.
+
 ##Deleting a user record
 
+Deleting objects with SimpleSave is also straightforward but there is perhaps one non-obvious nuance: you need the whole object to correctly perform a delete&lowast;. You can't just pass in a primary key value because SimpleSave may need to remove child objects.
 
+Remember: it won't remove child objects referenced via `[ManyToMany]` or `[ManyToOne]` relationships. It *will* remove link table records for `[ManyToMany]` relationships though. In addition, nothing marked as `[ReferenceData]` will be removed.
+
+Here's what a simple `DeleteById` implementation might look like:
+
+```c#
+public void DeleteUserById(int userKey)
+{
+    using (IDbConnection connection = new SqlConnection("your connection string here"))
+    {
+        var oldUser = connection.AutoQuery<UserDao, DepartmentDao, LoginDao>(
+            new {UserKey = userKey}).FirstOrDefault();
+        connection.Delete(oldUser);
+    }
+}
+```
+
+*&lowast; There is one exception: if you've marked foreign key relationships in child tables with `ON DELETE CASCADE`, in which case you can just issue a delete against the parent record using ADO.NET (or write a deletion service to do this for you) and all child objects will also be deleted. Many people don't favour `ON DELETE CASCADE` though, due to the potential for unforeseen (and unsafe) consequences.*
 
 ##Marking columns used to indicate a row has been "deleted"
 
-Also known as a soft-delete...
+OK, but what if you don't really want to delete records from your database? Many systems mark records as deleted without actually removing them from the database.
+
+This is known as a "soft delete" and is something Dapper.SimpleSave provides basic support for via its `SoftDelete` extension methods. [[Find out more here|https://github.com/Paymentsense/Dapper.SimpleSave/wiki/Configuring-the-behaviour-of-Dapper.SimpleSave-with-attributes#basic-attributes]].
+
+What this looks like in code is this:
+
+```c#
+// This goes in your DAO
+[SoftDeleteColumn(true)]
+public bool IsDeleted {get; set;}
+
+...
+
+// This is what you call when you want to delete the object
+connection.SoftDelete(myDaoInstance);
+```
+
+All this is going to do is UPDATE the row corresponding to your top level DAO with the value indicating it's been deleted. It won't change any child objects because, if you decide you want to undelete the object later (say, if someone removes it by mistake) you probably want everything associated with it back as well.
 
 ##What if I don't want to save some properties with Dapper.SimpleSave?
 
+Again, this is really simple. Our `UserDao` example actually provides a great candidate for this.
+
+Let's say that every time the user logs in a new `LoginDao` gets added to the `UseDao.Logins` collection. If they log in once or twice every day it's not going to take long before this collection contains hundreds of items, so you probably don't want to load them all for most cases when you load the user's record from the database, unless of course you really do want to look at their login history.
+
+If you haven't loaded the full history, you probably don't want to save it either, because that could corrupt the users login history.
+
+In this case you just use the [SimpleSaveIgnore] attribute on the property, and SimpleSave won't try to save it - won't even look at it when it works out what changes there are to be saved, in fact.
+
+Here's how that looks in code:
+
+```c#
+[SimpleSaveIgnore]
+[OneToMany]
+public IList<LoginDao> Logins {get; set;}
+```
+
+You can get rid of the `[OneToMany]` attribute if you want; I tend to leave things like that in just to make it clear to other developers that there is a relationship in the database, and that this isn't just a calculated property. (It can also be helpful if you want SimpleSave to ignore something, but don't want [[SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]] to ignore it.)
+
 ##What if I really do want to delete in child object in a `[ManyToMany]` or `[ManyToOne]` relationship?
 
+If you really do need to delete a child object in a `[ManyToMany]` or `[ManyToOne]` relationship then you need to delete it separately *after* you've deleted the parent object. You can still use SimpleSave to delete the child object(s) obviously.
+
 ##What if I need to put some custom logic in my saving, or handle circular dependencies?
+
+That's fine. One of the ways you can do this is to break up the save into multiple steps by ignoring certain properties using `[SimpleSaveIgnore]`. You then save any associated child objects separately, and you can perform any custom logic you need between each step.
+
+A couple of points:
+
+* You'll need to think about the order in which you save things based on the cardinality of relationships:
+
+    * `[OneToMany]` - children should be `INSERT`ed after parents, but `DELETE`d before them; `UPDATE`s can be performed at any time, unless you need the primary key of the parent, in which case they should be performed after any parent `INSERT`
+
+    * `[ManyToOne]` - children should be `INSERT`ed before parents, and `DELETE`d after them; `UPDATE`s can be performed at any time - if you need the parent PK you'll need to do them after any parent `INSERT`
+
+    * `[ManyToMany]` - children should be `INSERT`ed before parents, and `DELETE`d after them; `UPDATE`s as above
+
+    * `[OneToOne]`
+
+        * If foreign key column is in parent object proceed as for `[ManyToOne]`
+
+        * If foreign key column is in child object, proceed as for `[OneToMany]`
+
+* Make sure you create and manage your own transaction if you break up a save into multiple steps - I recommend using a `TransactionScope` for this, rather than an `IDbTransaction`, because then you don't have to worry about passing around an object representing the transaction.
