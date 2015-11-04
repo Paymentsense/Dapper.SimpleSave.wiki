@@ -461,20 +461,22 @@ var user = new UserDao {
             DepartmentKey = 1,
             Name = "Mad Scientists",
             Description = "Time machines are our speciality.",
-            IsExternal = true,
-            IsSalesChannel = true
+            IsExternal = false,
+            IsSalesChannel = false
         }
     }
 }
 
-using (var connection = new SqlConnection("your connection string here")
+using (var connection = new SqlConnection("your connection string here"))
 {
     connection.Create(user);
 }
 
 ```
 
-First and most important point. Note that we have not assigned a value to the primary key property of `UserDao`. The `DepartmentDao` has one because it's reference data and we need it to add a row to the mapping table correctly.
+First and most important point. Note that we have not assigned a value to the primary key property of `UserDao`. If, however, we were to inspect the value of `user.UserKey` in the debugger after the call to `connection.Create` we would see that it has been assigned a new value. This new value is the primary key value of the `INSERT`ed row in the database.
+
+The `DepartmentDao` has a primary key value because it's reference data and we need it to add a row to the mapping table correctly.
 
 Note that we haven't bothered adding any `LoginDao`s at this point. I've also skipped out setting most of the boring properties.
 
@@ -502,9 +504,74 @@ What it won't ever do is delete rows corresponding to child POCOs in `[ManyToMan
 
 Let's say we want to update a user who already exists in the database. To do this SimpleSave needs access to the old version of the object (the version currently saved in the database), and the new version of the object, which contains the modifications. It needs this because it needs to know what columns to update.
 
-So where do we get the old objects from? There are a couple of approaches:
+So where do we get the old objects from? There are a various approaches:
 
 1. Load the old object from the database, or from a cache&lowast;.
 2. Use a deep clone of the object for modifications, and keep the original hanging around as the old object.
+3. A hybrid of the above, where you load the object from the database, clone it, modify the clone, and then issue the update.
 
 *&lowast;Be careful with cached instances. If you end up modifying the cached instance as your "new object" you many find that the old and new objects are identical. If you want to use a cached instance you may be better off with approach (2).*
+
+In our case I'm going to use the hybrid approach (3), just because it allows me to show the complete process more easily.
+
+How you choose to load the object from the database is up to you: you could use raw ADO.NET, Dapper or, as I'm going to do here, [[Dapper.SimpleLoad|https://github.com/Paymentsense/Dapper.SimpleLoad]].
+
+I'm also going to do something you probably wouldn't do in reality, which is change the username. Here's the code:
+
+```c#
+...
+// Automapper config for cloning
+Mapper.CreateMap<UserDao, UserDao>();
+Mapper.CreateMap<DepartmentDao, DepartmentDao>();
+Mapper.CreateMap<LoginDao, LoginDao>();
+...
+
+public void ChangeUsername(int userKey, string newUsername)
+{
+    using (IDbConnection connection = new SqlConnection("your connection string here"))
+    {
+        var oldUser = connection.AutoQuery<UserDao, DepartmentDao, LoginDao>(
+            new {UserKey = userKey}).FirstOrDefault();
+        var newUser = Mapper.Map<UserDao, UserDao>();
+
+        newUser.Username = newUsername;
+
+        connection.Update(oldUser, newUser);
+    }
+}
+```
+
+Note that I'm very lazily using [[Automapper|http://automapper.org/]] to create my deep clone. If you want to know more about this, please check out the [[Automapper documentation|https://github.com/AutoMapper/AutoMapper/wiki]].
+
+All SimpleSave is going to do in this case is issue an `UPDATE` statement to change the username.
+
+This is pretty simple, but what if I do something more complex like change the contents of the `Departments` collection?
+
+Here's how that would look:
+
+```c#
+    using (IDbConnection connection = new SqlConnection("your connection string here"))
+    {
+        // Assume that this is our "doc.brown" user we created above, who is
+        // part of the "Mad Scientists" department, and that he has a primary
+        // key value of 1. We're going to promote him to the "Directors"
+        // department.
+        var oldUser = connection.AutoQuery<UserDao, DepartmentDao, LoginDao>(
+            new {UserKey = 1}).FirstOrDefault();
+        var newUser = Mapper.Map<UserDao, UserDao>();
+
+        newUser.Departments.Clear();
+
+        // Again, here I'm newing up purely for illustrative purposes
+        newUser.Departments.Add(new DepartmentDao {
+            DepartmentKey = 2,
+            Name = "Directors",
+            Description = "Masters of the Universe.",
+            IsExternal = false,
+            IsSalesChannel = false
+        });
+
+        connection.Update(oldUser, newUser);
+    }
+}
+```
