@@ -575,3 +575,19 @@ Here's how that would look:
     }
 }
 ```
+
+Basically identical. The only difference here, apart from the way we've chosen to modify the object, is in the scripts that SimpleSave will execute against the database. In this case it will issue two command. Firstly, a `DELETE` against the `[user].[USER_DEPARTMENT_LNK]` table to remove the original mapping to the "Mad Scientists" department.  Secondly, an `INSERT` against the same table to add the new mapping to the "Directors" department.
+
+##Deleting a user record
+
+
+
+##Marking columns used to indicate a row has been "deleted"
+
+Also known as a soft-delete...
+
+##What if I don't want to save some properties with Dapper.SimpleSave?
+
+##What if I really do want to delete in child object in a `[ManyToMany]` or `[ManyToOne]` relationship?
+
+##What if I need to put some custom logic in my saving, or handle circular dependencies?
