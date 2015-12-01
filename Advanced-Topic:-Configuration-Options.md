@@ -1,6 +1,6 @@
-We've tried to keep **SimpleSave** as configuration free as possible - we wanted something that was basically plug and go. However, the world being what it is, reality and ideology make at best uneasy bedfellows, so we've had to compromise and add a few options. Most of them relate to logging and, in most cases, you'll probably want to stick with the defaults.
+We've tried to keep **SimpleSave** as configuration free as possible - we wanted something that was basically plug and go. However, the world being what it is, reality and ideology make at best uneasy bedfellows, so we've had to compromise and add a few options.
 
-At the moment, all options are exposed via the `SimpleSaveExtensions` static class. This is likely to change in the future (see #62), because `SimpleSaveExtensions` only really exists as a home for the `IDbConnection` extensions with which you are already familiar. Bottom line: take as few dependencies upon these options as you can.
+Most of them relate to logging and, in most cases, you'll probably want to stick with the defaults. They're all exposed via the `SimpleSaveExtensions` static class. This is likely to change in the future (see #62), because `SimpleSaveExtensions` only really exists as a home for the `IDbConnection` extensions. Bottom line: take as few dependencies here as you can.
 
 ##Logging Options
 
@@ -64,4 +64,10 @@ If it's set to `false` **SimpleSave** will emit a warning and save the property 
 - If two properties with different names without a clear superclass-subclass relationship between their declaring types (two properties declared on the same type) map to the same column, **SimpleSave** will save the value in the first property it encounters. The order in which properties are encountered is undefined, which is to say that which property is saved is effectively arbitrary.
 
 If this situation arises, regardless of whether you've set this option to `true` or `false`, you should fix the underlying problem. You can do this either by ignoring one of the properties with `SimpleSaveIgnore`, or deleting one of the properties.
+
+###SimpleSaveExtensions.IsRdbmsCaseSensitive
+
+**Default:** `false`
+
+Indicates whether or not the RDBMS or database you're working against is case-sensitive. If it is, set to `true`. This will affect the way **SimpleSave** matches column and table names.
 
