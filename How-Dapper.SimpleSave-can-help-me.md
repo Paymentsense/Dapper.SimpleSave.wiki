@@ -1,6 +1,6 @@
 [Dapper](https://github.com/StackExchange/dapper-dot-net) makes it really easy to load rows from a database into POCOs.
 
-However, except for the most basic CRUD operations involving a single object, it doesn't help much with saving when you're dealing with complex hierarchies of objects.
+However, once you move beyond basic CRUD operations involving a single, or maybe two or three, objects, the code you need to write quickly becomes a lot more complex.
 
 Let's take the concept of a user within an organisation:
 
