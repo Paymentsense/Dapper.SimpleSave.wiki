@@ -1,4 +1,4 @@
-We've tried to keep **SimpleSave** as configuration free as possible - we wanted something that was basically plug and go. However, the world being what it is, reality and ideology make at best uneasy bedfellows, so we've had to compromise and add a few options.
+We've tried to keep **SimpleSave** as configuration free as possible - we wanted something that was basically plug and go. However, reality and ideology often make uneasy bedfellows, so we've had to compromise and add a few options.
 
 Most of them relate to logging and, in most cases, you'll probably want to stick with the defaults. They're all exposed via the `SimpleSaveExtensions` static class. This is likely to change in the future (see #62), because `SimpleSaveExtensions` only really exists as a home for the `IDbConnection` extensions. Bottom line: take as few dependencies here as you can.
 
