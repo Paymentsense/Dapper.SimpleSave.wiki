@@ -2,6 +2,8 @@
 
 However, once you move beyond basic CRUD operations involving a single, or maybe two or three, objects, the code you need to write quickly becomes a lot more complex.
 
+Step in Dapper.SimpleSave...
+
 Let's take the concept of a user within an organisation:
 
 * A user in our putative organisation:
