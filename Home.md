@@ -2,7 +2,7 @@ Dapper.SimpleSave simplifies the process of saving complex object hierarchies to
 
 * [[Find out more - documentation table of contents|Documentation]]
 * [[Get involved - how to contribute|https://github.com/Paymentsense/Dapper.SimpleSave/blob/master/contributing.md]]
-* Get involved in the discussion on our Google Group
+* Get involved in the discussion on our [Google Group](https://groups.google.com/forum/#!forum/dappersimplesave-developers)
 * [[Report issues or provide feedback/suggestions|https://github.com/Paymentsense/Dapper.SimpleSave/issues]]
 * [[License|https://github.com/Paymentsense/Dapper.SimpleSave/blob/master/LICENSE]]
 
