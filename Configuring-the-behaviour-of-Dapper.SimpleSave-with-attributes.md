@@ -25,7 +25,7 @@ Taking all of the above into account, the real art of using Dapper.SimpleSave ef
 
 * **`[Column(name)]`** - not needed in most cases but, if your database column name differs from the property name in code, mark it with this attribute and pass in the name of the column in the database.
 
-* **`[SimpleSaveIgnore]`** - mark any columns you don't want saved to the database with this. For example, you might want to ignore any computed columns.
+* **`[SimpleSaveIgnore]`** - mark any properties you don't want saved to the database with this. For example, you might want to ignore any computed columns.
 
 * **`[ReadOnly]`** - this attribute has been deprecated and replaced by `[SimpleSaveIgnore]`. If you continue to use the `[ReadOnly]` attribute you'll get a compile time error that asks you to use `[SimpleSaveIgnore]` instead.
 
