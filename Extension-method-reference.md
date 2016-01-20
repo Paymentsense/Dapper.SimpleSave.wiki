@@ -9,7 +9,7 @@
 
 The extension methods are designed to allow you to save changes to a root object, along with any child objects it contains, dependent upon how you've configured your DAOs.
 
-All methods are added to the IDbConnection interface but note that, whilst we support the interface, in reality the only RDBMS supported at present is SQL Server. Dapper.SimpleSave should work with SQL Server 2005 and later, including SQL Server 2016 CTP 2.4.
+All methods are added to the IDbConnection interface but note that, whilst we support the interface, in reality the only RDBMS supported at present is SQL Server. Dapper.SimpleSave should work with SQL Server 2005 and later, including SQL Server 2016 CTP 3.2.
 
 It's perfectly OK to do partial creates/updates if you have a DAO that represents part of your object hierarchy (or part of a table)
 
